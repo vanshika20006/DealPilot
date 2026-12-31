@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build:hosted": "node scripts/build-hosted.mjs"
+    "build:hosted": "node scripts/build-hosted.mjs",
+    "build:vercel": "node scripts/build-hosted.mjs --vercel"
   },
   "overrides": {
     "rolldown": "1.2.1",
@@ -96,5 +97,8 @@
     "typescript-eslint": "^8.73.0",
     "vite": "8.1.7",
     "vitest": "^4.1.12"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }

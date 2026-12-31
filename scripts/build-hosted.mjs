@@ -9,6 +9,7 @@ const result = spawnSync(
     stdio: "inherit",
     env: {
       ...process.env,
+      ...(process.argv.includes("--vercel") ? { NITRO_PRESET: "vercel" } : {}),
       VITE_DEALPILOT_HOSTED_DEMO: "true",
       VITE_SUPABASE_URL: "",
       VITE_SUPABASE_PUBLISHABLE_KEY: "",

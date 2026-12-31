@@ -60,7 +60,9 @@ For deployment without secrets or personal data:
 bun run build:hosted
 ```
 
-This forces the public showcase profile and clears integration environment values at build time. The existing Nitro Cloudflare Worker output includes a generated deployment configuration under `.output/server/wrangler.json`. See [Nitro Cloudflare deployment guide](https://nitro.build/deploy/providers/cloudflare). Do not configure SerpApi, Supabase or Ollama credentials on the hosted showcase. Hosting account and publication require separate setup. Public deployment should be on a no-cost tier, and the hosted link should be smoke-tested rather than represented as a working local AI backend.
+This forces the public showcase profile and clears integration environment values at build time.
+
+For a no-cost personal Vercel Hobby project, import this GitHub repository, choose TanStack Start, use `bun install --frozen-lockfile` and `bun run build:vercel`, and leave all integration environment variables unset. `vercel.json` provides these commands and the build script explicitly selects the Nitro `vercel` preset. Refer to [TanStack Start on Vercel](https://vercel.com/docs/frameworks/full-stack/tanstack-start). The existing Nitro Cloudflare Worker output includes a generated deployment configuration under `.output/server/wrangler.json`. See [Nitro Cloudflare deployment guide](https://nitro.build/deploy/providers/cloudflare). Do not configure SerpApi, Supabase or Ollama credentials on the hosted showcase. Hosting account and publication require separate setup. Public deployment should be on a no-cost tier, and the hosted link should be smoke-tested rather than represented as a working local AI backend.
 
 ## Limitations
 
