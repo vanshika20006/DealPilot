@@ -85,7 +85,7 @@ export function LiveListingCard({ listing }: { listing: LiveListing }) {
         </dl>
 
         {listing.notes
-          .filter((n) => n.toLowerCase().includes("anomal"))
+          .filter((n) => /anomal|requested storage unconfirmed/i.test(n))
           .map((warn, i) => (
             <p className="live-anomaly-note" key={i}>
               <AlertTriangle size={12} />
