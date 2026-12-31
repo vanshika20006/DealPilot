@@ -336,14 +336,12 @@ export async function runHostedShopping(
         toolCallId: call.id,
         content: JSON.stringify({
           unverified: true,
-          listings: result.listings
-            .slice(0, 6)
-            .map((l) => ({
-              title: l.title.slice(0, 100),
-              price: l.price,
-              stock: "unknown",
-              coupon: "unknown",
-            })),
+          listings: result.listings.slice(0, 6).map((l) => ({
+            title: l.title.slice(0, 100),
+            price: l.price,
+            stock: "unknown",
+            coupon: "unknown",
+          })),
         }),
       });
       const t2 = performance.now();

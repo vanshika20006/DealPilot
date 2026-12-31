@@ -96,13 +96,11 @@ describe("hosted search", () => {
   });
   it("rejects model attempt to change search terms and uses actual original query", async () => {
     const search = vi.fn(async () => response);
-    const complete = vi
-      .fn()
-      .mockResolvedValue({
-        status: "ok",
-        message: "",
-        toolCalls: [{ id: "2", name: "searchLiveShoppingIndia", arguments: { query: "phone" } }],
-      });
+    const complete = vi.fn().mockResolvedValue({
+      status: "ok",
+      message: "",
+      toolCalls: [{ id: "2", name: "searchLiveShoppingIndia", arguments: { query: "phone" } }],
+    });
     const result = await runHostedShopping("laptop", "live-agent", undefined, {
       capabilities: cap,
       search,
