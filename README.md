@@ -4,30 +4,34 @@
 
 [**Try the live DealPilot showcase →**](https://deal-pilot-ten.vercel.app/) · [Evaluation results](docs/evaluation-results.json) · [Architecture notes](docs/PHASE2.md)
 
-> **Hosted experience:** Demo Catalog uses simulated products. Live Search (IN) uses actual external shopping snippets only when explicitly enabled and submitted; optional hosted open-weight AI selects the permitted search tool. Local Qwen3 stays loopback-only. Hosted search never substitutes sample data or saves personal activity.
+[![DealPilot interface showing the new compass logo, animated agent and six verified demo tool steps](https://github.com/user-attachments/assets/c284839f-0542-4781-80f3-a9cd7fd2a7e9)](https://deal-pilot-ten.vercel.app/)
+
+*Actual deployed interface in Demo Catalog mode; shown tool results are simulated. Click the image to open the live application.*
+
+> **Hosted experience:** The public application supports real India shopping search through SerpApi after explicit submission, alongside the clearly labeled simulated Demo Catalog. Live AI Agent uses server-hosted open-weight Groq `openai/gpt-oss-20b` tool routing; prices remain unverified external snippets. Local Qwen3 stays loopback-only. Hosted search never substitutes sample data or saves personal activity.
 
 ## Features
 
 - **Natural-language shopping queries:** Interpret product category, price budget, brand, and desired features.
 - **Transparent offer comparisons:** Show shipping, coupon/card eligibility, payable-today price, and effective cost separately. Validate variants and stock before ranking the sample offers.
 - **Optional local AI:** Use the open-weight Qwen3:4b model through Ollama as a bounded read-only tool-calling assistant. Deterministic validation and price calculations remain authoritative.
-- **Optional live India search:** Retrieve unverified INR shopping listings through a server-side SerpApi adapter, with uncertainty and anomaly labels.
+- **Live India search:** Retrieve unverified INR shopping listings through a server-side SerpApi adapter, with uncertainty and anomaly labels.
 - **Evaluation lab:** Compare a simple baseline and improved deterministic strategy, rerun individual cases, inspect measured tool traces, and export results as JSON/CSV.
 - **Designed for clarity:** Responsive editorial interface, accessible motion controls, interactive Ask / Research / Compare chapters, and layered price-breakdown reveals.
 
 ## Local vs hosted experience
 
-| Capability              | Hosted portfolio demo         | Configured local checkout                           |
-| ----------------------- | ----------------------------- | --------------------------------------------------- |
-| Demo Catalog            | ✅ Sample products and offers | ✅ Samples or optional Supabase catalog             |
-| Compare Offers          | ✅ Simulated comparisons      | ✅ Simulated comparisons                            |
-| Evaluation Lab          | ✅ Curated fixture evaluation | ✅ Curated fixture evaluation                       |
-| Local AI Agent          | Disabled                      | Optional Qwen3:4b using Ollama                      |
-| Live Search (IN)        | Optional server-side SerpApi | Optional SerpApi search                             |
-| Live AI Agent           | Optional Groq + SerpApi       | Optional Qwen3 + SerpApi, one live call per request |
-| Personal saved activity | Disabled                      | Optional owner-controlled Supabase with RLS         |
+| Capability | Hosted portfolio demo | Configured local checkout |
+| --- | --- | --- |
+| Demo Catalog | ✅ Sample products and offers | ✅ Samples or optional Supabase catalog |
+| Compare Offers | ✅ Simulated comparisons | ✅ Simulated comparisons |
+| Evaluation Lab | ✅ Curated fixture evaluation | ✅ Curated fixture evaluation |
+| Local AI Agent | Disabled | Optional Qwen3:4b using Ollama |
+| Live Search (IN) | Server-side SerpApi | Optional SerpApi search |
+| Live AI Agent | Groq + SerpApi | Optional Qwen3 + SerpApi, one live call per request |
+| Personal saved activity | Disabled | Optional owner-controlled Supabase with RLS |
 
-The bundled catalog contains 16 simulated products, four fictional stores and 64 offers. Live search results, when enabled, are external snippets, not confirmed stock, discounts or checkout prices.
+The bundled catalog contains 16 simulated products, four fictional stores and 64 offers. Live search results are external snippets, not confirmed stock, discounts or checkout prices.
 
 ## Architecture
 
@@ -36,11 +40,13 @@ flowchart TD
     UI["React / TanStack Start UI"] --> Mode{"Execution mode"}
     Mode -->|"Demo Catalog"| Rules["Deterministic shopping engine"]
     Mode -->|"Local AI (optional)"| Gateway["Server-only integration gateway"]
-    Mode -->|"Live search (optional)"| Gateway
+    Mode -->|"Live search"| Gateway
     Gateway -->|"Loopback only"| Qwen["Ollama / Qwen3:4b"]
     Qwen -->|"Allowlisted read-only tools"| Rules
     Qwen -->|"At most one live call"| Live["SerpApi adapter"]
     Gateway --> Live
+    Gateway -->|"Hosted AI"| Hosted["Groq / open-weight model"]
+    Hosted -->|"Validated tool call"| Live
     Rules --> Validate["Zod validation + eligibility"]
     Validate --> Price["Payable-now / effective-cost ranking"]
     Price --> Result["Results, explanations and tool trace"]
@@ -54,14 +60,15 @@ The model can propose an allowlisted tool call, not prescribe prices or make pur
 
 ### Tech stack
 
-| Layer                  | Technology                                                           |
-| ---------------------- | -------------------------------------------------------------------- |
-| UI                     | React 19, TypeScript, Tailwind CSS, TanStack Router, shadcn/Radix UI |
-| Full-stack runtime     | TanStack Start, Vite, Nitro                                          |
-| Local model            | Qwen3:4b and Ollama (loopback only)                                  |
-| Optional services      | SerpApi, Groq and Supabase                                                 |
-| Validation and testing | Zod, Vitest, Testing Library, ESLint                                 |
-| Hosted showcase        | Vercel Hobby, optional server-only hosted live profile                           |
+| Layer | Technology |
+| --- | --- |
+| UI | React 19, TypeScript, Tailwind CSS, TanStack Router, shadcn/Radix UI |
+| Full-stack runtime | TanStack Start, Vite, Nitro |
+| Local model | Qwen3:4b and Ollama (loopback only) |
+| Hosted model and search | Groq (open-weight model), SerpApi |
+| Optional persistence | Supabase |
+| Validation and testing | Zod, Vitest, Testing Library, ESLint |
+| Hosted showcase | Vercel Hobby, server-only live profile |
 
 ### Project structure
 
@@ -105,21 +112,21 @@ bun --env-file=.env.local run dev --host 127.0.0.1 --port 4174
 
 ## Evaluation and verification
 
-| Check                             | Verified result                                                   |
-| --------------------------------- | ----------------------------------------------------------------- |
-| Automated test suite              | 82/82 tests passed                                                |
-| TypeScript                        | Passed                                                            |
-| ESLint                            | Zero errors (existing fast-refresh warnings)                      |
-| Production build                  | Passed                                                            |
+| Check | Verified result |
+| --- | --- |
+| Automated test suite | 91/91 tests passed |
+| TypeScript | Passed |
+| ESLint | Zero errors (existing fast-refresh warnings) |
+| Production build | Passed |
 | Local Qwen3 + SerpApi integration | One verified local run retrieved six **unverified** live listings |
-| Hosted showcase                   | Published on Vercel; demo tool trace and search smoke-tested      |
+| Hosted showcase | Published on Vercel; demo tool trace, real India search and hosted AI tool routing smoke-tested |
 
 The curated v1 evaluation uses 14 explicit cases:
 
-| Strategy                                         | Passed cases | Invalid recommendations |
-| ------------------------------------------------ | -----------: | ----------------------: |
-| Baseline (listed price only)                     |   7/14 (50%) |                       4 |
-| Improved (constraint and eligibility validation) | 14/14 (100%) |                       0 |
+| Strategy | Passed cases | Invalid recommendations |
+| --- | ---: | ---: |
+| Baseline (listed price only) | 7/14 (50%) | 4 |
+| Improved (constraint and eligibility validation) | 14/14 (100%) | 0 |
 
 These are results on the **defined sample fixtures**, not measurements of general shopping reliability or real-world model accuracy. See [captured evaluation results](docs/evaluation-results.json).
 
@@ -147,13 +154,12 @@ A separate generic hosted build (`bun run build:hosted`) targets the default Nit
 - This is a portfolio prototype, not a production retail recommendation service.
 - Simulated products and offers are illustrative; external shopping listings remain unverified.
 - No checkout automation, scraping, public model server, or hidden paid LLM services.
-- Local Qwen3 is intentionally not exposed to the web. The hosted version can use optional open-weight model routing; the ranking remains deterministic.
+- Local Qwen3 is intentionally not exposed to the web. The hosted version can use open-weight model routing; the ranking remains deterministic.
 - Personal persistence is optional; review row-level security and rotate any previously exposed credentials before storing personal information.
 - Evaluation results apply only to defined fixtures and should not be generalized.
 
 [Demo walkthrough](docs/walkthrough.md) · [Live showcase](https://deal-pilot-ten.vercel.app/)
 
-
-### Hosted live mode (optional)
+### Hosted live mode (optional configuration)
 
 Set production server-side environment variables only: `DEALPILOT_ENABLE_HOSTED_LIVE=true` and `SERPAPI_API_KEY`. Optionally set `DEALPILOT_ENABLE_HOSTED_MODEL=true`, `GROQ_API_KEY`, and `GROQ_MODEL=openai/gpt-oss-20b`. Never prefix API secrets with VITE_. Redeploy after configuration. Hosted live searches require explicit submission, use at most one shopping API request, preserve unverified source values, and never substitute fixtures on failure. The model selects a validated tool; displayed prices and ranking remain deterministic. Local Ollama and Supabase are not exposed. The public free-tier path uses bounded per-instance cooldown, single-flight caching and quotas; serverless instances do not share counters, and the provider account quota remains authoritative. Availability is not guaranteed.
