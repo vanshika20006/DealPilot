@@ -303,10 +303,22 @@ small {
   border-radius: 12px;
   display: grid;
   place-items: center;
-  color: var(--hero-text);
-  background: linear-gradient(145deg, var(--hero-start), var(--primary));
-  border: 1px solid color-mix(in oklch, var(--brass) 45%, transparent);
-  box-shadow: 0 8px 18px -8px color-mix(in oklch, var(--primary) 55%, transparent);
+  flex: 0 0 auto;
+  box-shadow: 0 7px 16px -9px color-mix(in oklch, var(--primary) 55%, transparent);
+}
+
+.brand-symbol img,
+.brand-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.avatar.brand-avatar {
+  flex: 0 0 auto;
+  padding: 0;
+  background: none;
+  border: 0;
 }
 
 .brand-symbol.sm {
