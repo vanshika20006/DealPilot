@@ -8,7 +8,6 @@ import {
   Settings2,
   ShieldCheck,
   Sparkles,
-  Zap,
   CircleHelp,
   BookOpen,
   Check,
@@ -86,9 +85,9 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="app-shell">
       <div className="ambient-backdrop" aria-hidden="true" />
       <aside className="sidebar" aria-label="Primary navigation">
-        <Link to="/" className="brand">
+        <Link to="/" className="brand" aria-label="DealPilot home">
           <span className="brand-symbol">
-            <Zap size={20} fill="currentColor" />
+            <img src="/favicon.svg" alt="" width={36} height={36} />
           </span>
           <span className="brand-word">
             DealPilot<span className="brand-dot">.</span>
@@ -140,7 +139,9 @@ export function Shell({ children }: { children: ReactNode }) {
             </Link>
           </div>
           <div className="profile">
-            <div className="avatar">DP</div>
+            <div className="avatar brand-avatar" aria-hidden="true">
+              <img src="/favicon.svg" alt="" width={34} height={34} />
+            </div>
             <div>
               <strong>DealPilot Lab</strong>
               <small>{HOSTED_DEMO ? "Hosted showcase" : "Local + live prototype"}</small>
@@ -154,7 +155,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="breadcrumb">
             <Link to="/" className="mobile-brand" aria-label="DealPilot home">
               <span className="brand-symbol sm">
-                <Zap size={15} fill="currentColor" />
+                <img src="/favicon.svg" alt="" width={28} height={28} />
               </span>
             </Link>
             <span className="crumb-root">Workspace</span>
