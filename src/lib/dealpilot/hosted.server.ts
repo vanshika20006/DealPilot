@@ -136,11 +136,19 @@ export function createHostedSearchGuard(options: SearchGuardOptions) {
             blockedUntil = now() + 60 * 60_000;
             return statusError("SerpApi free quota or rate limit exceeded.");
           }
+          const permitted =
+            /^(Live shopping request timed out|Live API key was rejected by SerpApi|SerpApi returned HTTP [1-5][0-9]{2}|SerpApi response failed schema validation|SerpApi returned an error response|Live shopping provider network or response error)\.$/;
           return statusError(
-            "Live shopping provider failed or rejected the query. No sample or fabricated listings are substituted.",
+            (permitted.test(result.error)
+              ? result.error
+              : "Live shopping provider failed or rejected the query.") +
+              " No sample listings are substituted.",
           );
         }
-        const ranked = { ...result, listings: rankUnverifiedListings(result.listings) };
+        const ranked = {
+          ...result,
+          listings: rankUnverifiedListings(result.listings, query).slice(0, 8),
+        };
         cache.set(query, { expires: now() + (options.ttlMs ?? 15 * 60_000), result: ranked });
         if (cache.size > 64) cache.delete(cache.keys().next().value!);
         return ranked;
@@ -157,7 +165,7 @@ export function createHostedSearchGuard(options: SearchGuardOptions) {
 }
 
 const guardedSearch = createHostedSearchGuard({
-  search: (query) => searchLiveShoppingIndia(query, { timeoutMs: 8_000, limit: 8 }),
+  search: (query) => searchLiveShoppingIndia(query, { timeoutMs: 20_000, limit: 25 }),
 });
 let modelCalls: number[] = [];
 function allowModelCall() {
@@ -207,7 +215,7 @@ export async function runHostedShopping(
   let fallbackReason: string | null = null;
   const query = normalizeHostedQuery(input);
   const finish = (result: LiveSearchResult): AgentExecutionResult => {
-    const listings = rankUnverifiedListings(result.listings);
+    const listings = rankUnverifiedListings(result.listings, query ?? undefined).slice(0, 8);
     return {
       run: {
         constraints,

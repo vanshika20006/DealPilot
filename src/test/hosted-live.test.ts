@@ -145,3 +145,24 @@ describe("hosted search", () => {
     await expect(failure.complete([], [])).rejects.toThrow("free-tier rate limit");
   });
 });
+
+describe("Live listing dedupe and variant guard", () => {
+  it("excludes explicit different storage and exact duplicates; flags unknown variants", async () => {
+    const matching = { ...listing, title: "Samsung A55 128GB", variant: "128 GB" };
+    const duplicate = { ...matching, id: "another" };
+    const mismatch = { ...listing, id: "mismatch", title: "Samsung A55 256GB", variant: "256 GB" };
+    const unknown = {
+      ...listing,
+      id: "unknown",
+      title: "Samsung A55",
+      variant: null,
+      price: 10000,
+    };
+    const result = await runHostedShopping("Samsung A55 128GB", "live", undefined, {
+      capabilities: cap,
+      search: async () => ({ ...response, listings: [mismatch, duplicate, matching, unknown] }),
+    });
+    expect(result.liveListings?.map((l) => l.id)).toEqual(["another", "unknown"]);
+    expect(result.liveListings?.[1]?.notes.join(" ")).toContain("Requested storage unconfirmed");
+  });
+});

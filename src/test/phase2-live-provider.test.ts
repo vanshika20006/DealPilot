@@ -127,3 +127,29 @@ describe("Live India/INR shopping provider adapter", () => {
     expect(unauthorized.error).toMatch(/rejected/i);
   });
 });
+
+describe("Safe provider failure and partial payload", () => {
+  it("classifies timeout without exposing provider exception details", async () => {
+    const result = await searchLiveShoppingIndia("Samsung A55", {
+      apiKey: "test",
+      fetchImpl: async () => {
+        throw new DOMException("private URL", "TimeoutError");
+      },
+    });
+    expect(result.error).toBe("Live shopping request timed out.");
+    expect(result.listings).toEqual([]);
+  });
+  it("retains valid products when another item is malformed", () => {
+    const rows = normalizeSerpApiShoppingResults({
+      shopping_results: [
+        { title: "bad", extracted_price: "unknown" },
+        {
+          title: "Samsung A55 128GB",
+          product_link: "https://example.com/product",
+          extracted_price: 25000,
+        },
+      ],
+    });
+    expect(rows).toHaveLength(1);
+  });
+});
