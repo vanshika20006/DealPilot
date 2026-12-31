@@ -23,7 +23,7 @@ import {
   warmUpOllamaFn,
 } from "@/lib/dealpilot/server-fns";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
-import { HOSTED_DEMO, HOSTED_DEMO_MESSAGE } from "@/lib/dealpilot/deployment";
+import { HOSTED_DEMO } from "@/lib/dealpilot/deployment";
 import { pageHead } from "@/lib/dealpilot/meta";
 
 export const Route = createFileRoute("/settings")({
@@ -67,7 +67,7 @@ function Settings() {
       <PageTitle
         eyebrow="EXPLICIT BY DEFAULT"
         title="Your workspace. Your integrations."
-        description="See exactly what is connected. Local-only AI, optional free-tier live search, no cloud LLMs or hidden charges."
+        description="See exactly what is connected. Local Ollama, optional hosted open-weight AI and free-tier live search."
       />
       <div className="settings-grid">
         <section className="settings-card">
@@ -75,7 +75,13 @@ function Settings() {
             <Cpu size={22} />
           </span>
           <h2>Local AI Agent (Ollama)</h2>
-          {HOSTED_DEMO ? <p role="status">{HOSTED_DEMO_MESSAGE}</p> : <OllamaCheck />}
+          {HOSTED_DEMO ? (
+            <p role="status">
+              Local Ollama is unavailable on public hosting. Hosted AI is separately configurable.
+            </p>
+          ) : (
+            <OllamaCheck />
+          )}
           <div className="settings-info">
             <code>POST http://127.0.0.1:11434/api/chat</code>
             <p>
@@ -101,11 +107,7 @@ function Settings() {
             <Globe size={22} />
           </span>
           <h2>Live India Provider (INR)</h2>
-          {HOSTED_DEMO ? (
-            <p role="status">Live search is disabled in the hosted showcase.</p>
-          ) : (
-            <LiveProviderCheck />
-          )}
+          <LiveProviderCheck />
           <div className="settings-info">
             <strong>Permitted API options researched for India (INR)</strong>
             <ul className="api-compare-list">

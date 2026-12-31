@@ -103,20 +103,19 @@ export const warmUpOllamaFn = createServerFn({ method: "POST" })
     }
   });
 
+/** Public capability booleans, never credentials or secret values. */
+export const getHostedCapabilitiesFn = createServerFn({ method: "GET" }).handler(async () => {
+  if (!HOSTED_DEMO) return { live: false, model: false, modelName: null };
+  const { hostedCapabilities } = await import("./hosted.server");
+  return hostedCapabilities();
+});
+
 /** Server-only check for live India/INR provider env presence (never returns secrets). */
 export const checkLiveProviderStatusFn = createServerFn({ method: "GET" }).handler(
   async (): Promise<LiveProviderStatus> => {
     if (HOSTED_DEMO) {
-      return {
-        configured: false,
-        provider: "serpapi-google-shopping-in",
-        providerLabel: "SerpApi Google Shopping (India)",
-        envVarName: "SERPAPI_API_KEY",
-        status: "not_configured",
-        freeTierNote: "Disabled in hosted showcase",
-        message: HOSTED_DEMO_MESSAGE,
-        setupSteps: [],
-      };
+      const { hostedLiveStatus } = await import("./hosted.server");
+      return hostedLiveStatus();
     }
     const { getLiveProviderStatus } = await import("./live-provider.server");
     return getLiveProviderStatus();
@@ -136,7 +135,12 @@ export const runAgentServerFn = createServerFn({ method: "POST" })
     const start = performance.now();
     const constraints = { ...defaultConstraints, payment: data.payment };
 
-    if (data.mode === "demo" || HOSTED_DEMO) {
+    if (HOSTED_DEMO && data.mode !== "demo") {
+      const { runHostedShopping } = await import("./hosted.server");
+      return runHostedShopping(data.query, data.mode, constraints);
+    }
+
+    if (data.mode === "demo") {
       const run = await runAgent(data.query, constraints, demoProvider);
       return {
         run,

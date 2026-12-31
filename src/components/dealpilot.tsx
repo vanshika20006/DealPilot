@@ -174,7 +174,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <span className="mode-badge">
               <span className="status-dot" />
               <span className="mode-full">
-                {HOSTED_DEMO ? "Hosted demo · sample data" : "Demo default · Local AI optional"}
+                {HOSTED_DEMO ? "Hosted shopping · check mode" : "Demo default · Local AI optional"}
               </span>
               <span className="mode-short">{HOSTED_DEMO ? "Demo" : "Local AI"}</span>
             </span>

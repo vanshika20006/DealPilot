@@ -14,6 +14,7 @@ const result = spawnSync(
       VITE_SUPABASE_URL: "",
       VITE_SUPABASE_PUBLISHABLE_KEY: "",
       SERPAPI_API_KEY: "",
+      GROQ_API_KEY: "",
     },
   },
 );

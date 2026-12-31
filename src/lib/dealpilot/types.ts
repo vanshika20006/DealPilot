@@ -74,6 +74,7 @@ export interface Message {
   role: "system" | "user" | "assistant" | "tool";
   content: string;
   toolCallId?: string;
+  toolCalls?: ModelResponse["toolCalls"];
 }
 export interface ModelResponse {
   status: "not_configured" | "ok";
@@ -112,7 +113,14 @@ export interface LiveListing {
 
 export interface AgentRunMeta {
   requestedMode: ExecutionMode;
-  engineUsed: "ollama" | "ollama-live" | "deterministic" | "deterministic-fallback" | "live-api";
+  engineUsed:
+    | "ollama"
+    | "ollama-live"
+    | "groq-live"
+    | "deterministic"
+    | "deterministic-fallback"
+    | "live-api"
+    | "live-unavailable";
   model: string | null;
   fallbackReason: string | null;
   iterations: number;

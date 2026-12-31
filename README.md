@@ -4,7 +4,7 @@
 
 [**Try the live DealPilot showcase →**](https://deal-pilot-ten.vercel.app/) · [Evaluation results](docs/evaluation-results.json) · [Architecture notes](docs/PHASE2.md)
 
-> **Public demo:** Explore simulated products, offer comparisons, animated decision traces, and the evaluation lab. Local Qwen3 and optional real shopping-search integration run only in a separately configured local checkout. The hosted showcase does not call those services or store personal data.
+> **Hosted experience:** Demo Catalog uses simulated products. Live Search (IN) uses actual external shopping snippets only when explicitly enabled and submitted; optional hosted open-weight AI selects the permitted search tool. Local Qwen3 stays loopback-only. Hosted search never substitutes sample data or saves personal activity.
 
 ## Features
 
@@ -23,11 +23,11 @@
 | Compare Offers          | ✅ Simulated comparisons      | ✅ Simulated comparisons                            |
 | Evaluation Lab          | ✅ Curated fixture evaluation | ✅ Curated fixture evaluation                       |
 | Local AI Agent          | Disabled                      | Optional Qwen3:4b using Ollama                      |
-| Live Search (IN)        | Disabled                      | Optional SerpApi search                             |
-| Live AI Agent           | Disabled                      | Optional Qwen3 + SerpApi, one live call per request |
+| Live Search (IN)        | Optional server-side SerpApi | Optional SerpApi search                             |
+| Live AI Agent           | Optional Groq + SerpApi       | Optional Qwen3 + SerpApi, one live call per request |
 | Personal saved activity | Disabled                      | Optional owner-controlled Supabase with RLS         |
 
-The bundled catalog contains 16 simulated products, four fictional stores and 64 offers. Live search results, when enabled locally, are external snippets, not confirmed stock, discounts or checkout prices.
+The bundled catalog contains 16 simulated products, four fictional stores and 64 offers. Live search results, when enabled, are external snippets, not confirmed stock, discounts or checkout prices.
 
 ## Architecture
 
@@ -59,9 +59,9 @@ The model can propose an allowlisted tool call, not prescribe prices or make pur
 | UI                     | React 19, TypeScript, Tailwind CSS, TanStack Router, shadcn/Radix UI |
 | Full-stack runtime     | TanStack Start, Vite, Nitro                                          |
 | Local model            | Qwen3:4b and Ollama (loopback only)                                  |
-| Optional services      | SerpApi and Supabase                                                 |
+| Optional services      | SerpApi, Groq and Supabase                                                 |
 | Validation and testing | Zod, Vitest, Testing Library, ESLint                                 |
-| Hosted showcase        | Vercel Hobby, credential-free demo profile                           |
+| Hosted showcase        | Vercel Hobby, optional server-only hosted live profile                           |
 
 ### Project structure
 
@@ -132,13 +132,13 @@ bun run build
 
 ## Deploy the public showcase
 
-The deployed site uses the public showcase profile, with no live provider or database credentials:
+The deployment profile works in sample mode with no provider credentials, or with optional server-only live providers:
 
 ```sh
 bun run build:vercel
 ```
 
-Import the GitHub repo into a compatible Vercel Hobby workspace (TanStack Start preset, Node.js 22.x). `vercel.json` sets the install/build commands. Leave integration environment variables unset. The hosted build explicitly disables local Ollama access, live search and account persistence. Its production build runs without the local checkout's secrets.
+Import the GitHub repo into a compatible Vercel Hobby workspace (TanStack Start preset, Node.js 22.x). `vercel.json` sets the install/build commands. Leave integration variables unset for the sample showcase, or use the optional settings below. The hosted build explicitly disables local Ollama access and personal persistence. Its production build runs without the local checkout's secrets.
 
 A separate generic hosted build (`bun run build:hosted`) targets the default Nitro Cloudflare Worker output; see the [Nitro Cloudflare guide](https://nitro.build/deploy/providers/cloudflare) if deploying to that platform.
 
@@ -147,8 +147,13 @@ A separate generic hosted build (`bun run build:hosted`) targets the default Nit
 - This is a portfolio prototype, not a production retail recommendation service.
 - Simulated products and offers are illustrative; external shopping listings remain unverified.
 - No checkout automation, scraping, public model server, or hidden paid LLM services.
-- Local Qwen3 is intentionally not exposed to the web. The hosted version demonstrates the deterministic workflow.
+- Local Qwen3 is intentionally not exposed to the web. The hosted version can use optional open-weight model routing; the ranking remains deterministic.
 - Personal persistence is optional; review row-level security and rotate any previously exposed credentials before storing personal information.
 - Evaluation results apply only to defined fixtures and should not be generalized.
 
 [Demo walkthrough](docs/walkthrough.md) · [Live showcase](https://deal-pilot-ten.vercel.app/)
+
+
+### Hosted live mode (optional)
+
+Set production server-side environment variables only: `DEALPILOT_ENABLE_HOSTED_LIVE=true` and `SERPAPI_API_KEY`. Optionally set `DEALPILOT_ENABLE_HOSTED_MODEL=true`, `GROQ_API_KEY`, and `GROQ_MODEL=openai/gpt-oss-20b`. Never prefix API secrets with VITE_. Redeploy after configuration. Hosted live searches require explicit submission, use at most one shopping API request, preserve unverified source values, and never substitute fixtures on failure. The model selects a validated tool; displayed prices and ranking remain deterministic. Local Ollama and Supabase are not exposed. The public free-tier path uses bounded per-instance cooldown, single-flight caching and quotas; serverless instances do not share counters, and the provider account quota remains authoritative. Availability is not guaranteed.

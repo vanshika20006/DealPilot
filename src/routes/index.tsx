@@ -30,8 +30,14 @@ import { CatalogSource, SaveStatus } from "@/components/save-status";
 import { catalogQuery, useSave } from "@/hooks/use-supabase";
 import { catalogProvider } from "@/lib/dealpilot/catalog";
 import { saveRun } from "@/lib/dealpilot/persistence";
-import { checkOllamaHealthFn, runAgentServerFn, warmUpOllamaFn } from "@/lib/dealpilot/server-fns";
+import {
+  checkOllamaHealthFn,
+  getHostedCapabilitiesFn,
+  runAgentServerFn,
+  warmUpOllamaFn,
+} from "@/lib/dealpilot/server-fns";
 import { getSupabase } from "@/lib/supabase";
+import { normalizeHostedQuery } from "@/lib/dealpilot/hosted-shared";
 import { HOSTED_DEMO, HOSTED_DEMO_MESSAGE } from "@/lib/dealpilot/deployment";
 import type {
   AgentRunMeta,
@@ -86,7 +92,27 @@ const modeOptions: { id: ExecutionMode; label: string; desc: string; icon: typeo
 function Shopping() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
-  const mode: ExecutionMode = HOSTED_DEMO ? "demo" : (search.mode ?? "demo");
+  const hostedCapabilities = useQuery({
+    queryKey: ["hosted-capabilities"],
+    queryFn: () => getHostedCapabilitiesFn(),
+    enabled: HOSTED_DEMO,
+    retry: false,
+    staleTime: 60_000,
+  });
+  const hostedLive = HOSTED_DEMO && Boolean(hostedCapabilities.data?.live);
+  const hostedModel = hostedLive && Boolean(hostedCapabilities.data?.model);
+  const mode: ExecutionMode = HOSTED_DEMO
+    ? search.mode === "demo"
+      ? "demo"
+      : search.mode === "live-agent" && hostedModel
+        ? "live-agent"
+        : hostedLive
+          ? "live"
+          : "demo"
+    : (search.mode ?? "demo");
+  const hostedLiveMode = HOSTED_DEMO && mode !== "demo";
+  const hostedPending = HOSTED_DEMO && hostedCapabilities.isPending;
+  const hostedRequestRef = useRef(0);
   const [input, setInput] = useState(search.q ?? "");
   const [run, setRun] = useState<Run | null>(null);
   const [meta, setMeta] = useState<AgentRunMeta | null>(null);
@@ -100,7 +126,7 @@ function Shopping() {
   const [activity, setActivity] = useState<ToolActivity[]>([]);
   const queryClient = useQueryClient();
   const catalog = useQuery({ ...catalogQuery, enabled: false });
-  const usesOllama = mode === "agent" || mode === "live-agent";
+  const usesOllama = !HOSTED_DEMO && (mode === "agent" || mode === "live-agent");
   const ollamaHealth = useQuery({
     queryKey: ["ollama-health"],
     queryFn: () => checkOllamaHealthFn({ data: {} }),
@@ -127,6 +153,7 @@ function Shopping() {
 
   const cancelCurrent = () => {
     runIdRef.current += 1;
+    hostedRequestRef.current += 1;
     setBusy(false);
     setError("Request cancelled. You can adjust your query or switch to Demo Catalog.");
   };
@@ -146,6 +173,11 @@ function Shopping() {
   };
 
   useEffect(() => {
+    if (hostedPending) return;
+    if (hostedLiveMode) {
+      // Hosted live operations happen only in explicit event handlers; never the URL or mount effect.
+      return;
+    }
     const reqId = ++runIdRef.current;
     const isCurrent = () => runIdRef.current === reqId;
     const query = search.q ?? DEFAULT_QUERY;
@@ -227,10 +259,42 @@ function Shopping() {
     return () => {
       runIdRef.current += 1;
     };
-  }, [search.q, search.payment, mode, queryClient, save]);
+  }, [search.q, search.payment, mode, queryClient, save, hostedPending, hostedLiveMode]);
 
   const submit = (q: string, nextMode: ExecutionMode = mode) => {
+    if (hostedPending || (HOSTED_DEMO && busy)) return;
     setInput(q);
+    if (HOSTED_DEMO && nextMode !== "demo") {
+      if (!hostedLive || (nextMode === "live-agent" && !hostedModel)) return;
+      if (!normalizeHostedQuery(q)) {
+        setError("Enter a product-only query without personal details, URLs, or credentials.");
+        return;
+      }
+      const reqId = ++hostedRequestRef.current;
+      const payment = search.payment ?? "Any payment";
+      setRun(null);
+      setMeta(null);
+      setLiveListings([]);
+      setActivity([]);
+      setError("");
+      setBusy(true);
+      void navigate({ to: ".", search: { payment, mode: nextMode } });
+      void runAgentServerFn({ data: { query: q, payment, mode: nextMode } })
+        .then((res) => {
+          if (hostedRequestRef.current !== reqId) return;
+          setRun(res.run);
+          setMeta(res.meta);
+          setLiveListings(res.liveListings ?? []);
+          setBusy(false);
+        })
+        .catch(() => {
+          if (hostedRequestRef.current !== reqId) return;
+          setError("Hosted live search failed. No sample listings were substituted.");
+          setBusy(false);
+        });
+      return;
+    }
+    hostedRequestRef.current++;
     requested.current = true;
     void navigate({
       to: ".",
@@ -243,6 +307,15 @@ function Shopping() {
   };
 
   const switchMode = (nextMode: ExecutionMode) => {
+    hostedRequestRef.current++;
+    if (HOSTED_DEMO) {
+      setRun(null);
+      setMeta(null);
+      setLiveListings([]);
+      setActivity([]);
+      setError("");
+      setBusy(false);
+    }
     void navigate({
       to: ".",
       search: {
@@ -264,12 +337,22 @@ function Shopping() {
     submit(base + " " + q);
   };
 
+  useEffect(() => {
+    if (hostedPending || !hostedLiveMode || hostedRequestRef.current !== 0) return;
+    setBusy(false);
+    setRun(null);
+    setMeta(null);
+    setLiveListings([]);
+  }, [hostedPending, hostedLiveMode]);
+
   const unique =
     run?.results.filter(
       (r, i, list) => list.findIndex((x) => x.product.id === r.product.id) === i,
     ) ?? [];
   const showingLive =
-    (meta?.engineUsed === "live-api" || meta?.engineUsed === "ollama-live") &&
+    (meta?.engineUsed === "live-api" ||
+      meta?.engineUsed === "ollama-live" ||
+      meta?.engineUsed === "groq-live") &&
     liveListings.length > 0;
 
   return (
@@ -290,17 +373,23 @@ function Shopping() {
           </div>
           <div className="hero-capabilities" aria-label="DealPilot guarantees">
             <span>
-              <ShieldCheck size={12} /> Verified eligibility
+              <ShieldCheck size={12} />{" "}
+              {hostedLiveMode ? "Unverified source listings" : "Verified eligibility"}
             </span>
             <span>
               <Check size={12} /> Transparent pricing
             </span>
             <span>
-              <Cpu size={12} /> {HOSTED_DEMO ? "Hosted showcase" : "Local AI via Ollama"}
+              <Cpu size={12} />{" "}
+              {HOSTED_DEMO
+                ? hostedModel
+                  ? "Hosted AI optional"
+                  : "Hosted shopping"
+                : "Local AI via Ollama"}
             </span>
           </div>
         </div>
-        <AgentOrb activity={activity} busy={busy} />
+        {!hostedLiveMode && <AgentOrb activity={activity} busy={busy} />}
         <section className="query-panel">
           <div className="mode-switcher" role="group" aria-label="Execution mode">
             {modeOptions.map((opt) => (
@@ -309,8 +398,18 @@ function Shopping() {
                 type="button"
                 className={`mode-pill ${mode === opt.id ? "is-active" : ""}`}
                 aria-pressed={mode === opt.id}
-                disabled={HOSTED_DEMO && opt.id !== "demo"}
-                title={HOSTED_DEMO && opt.id !== "demo" ? HOSTED_DEMO_MESSAGE : opt.desc}
+                disabled={
+                  hostedPending ||
+                  (HOSTED_DEMO &&
+                    (opt.id === "agent" ||
+                      (opt.id === "live" && !hostedLive) ||
+                      (opt.id === "live-agent" && !hostedModel)))
+                }
+                title={
+                  HOSTED_DEMO && opt.id === "live-agent"
+                    ? "Hosted open-weight model with live search"
+                    : opt.desc
+                }
                 onClick={() => switchMode(opt.id)}
               >
                 <opt.icon size={13} />
@@ -320,7 +419,11 @@ function Shopping() {
           </div>
           {HOSTED_DEMO && (
             <p className="hero-capabilities" role="status">
-              {HOSTED_DEMO_MESSAGE}
+              {hostedPending
+                ? "Checking hosted search availability…"
+                : hostedLive
+                  ? "Live search is available on explicit submission. Results are unverified; no personal saving."
+                  : HOSTED_DEMO_MESSAGE}
             </p>
           )}
           <form
@@ -336,13 +439,13 @@ function Shopping() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder={DEFAULT_QUERY}
-              maxLength={500}
+              maxLength={hostedLiveMode ? 140 : 500}
             />
-            <button className="primary-button" disabled={busy}>
+            <button className="primary-button" disabled={busy || hostedPending}>
               {busy ? `Running (${elapsedSec.toFixed(1)}s)…` : "Find products"}
               <ArrowRight size={16} />
             </button>
-            {busy && usesOllama && (
+            {busy && (usesOllama || hostedLiveMode) && (
               <button
                 type="button"
                 className="secondary-button"
@@ -361,7 +464,12 @@ function Shopping() {
               "Laptop under ₹50,000",
               "Headphones with noise cancellation",
             ].map((q) => (
-              <button key={q} type="button" onClick={() => submit(q)}>
+              <button
+                key={q}
+                type="button"
+                disabled={hostedPending || (HOSTED_DEMO && busy)}
+                onClick={() => submit(q)}
+              >
                 {q}
                 <ArrowUpRight size={12} />
               </button>
@@ -412,20 +520,26 @@ function Shopping() {
               className={
                 meta.engineUsed === "ollama"
                   ? "pass-badge"
-                  : meta.engineUsed === "live-api" || meta.engineUsed === "ollama-live"
+                  : meta.engineUsed === "live-api" ||
+                      meta.engineUsed === "ollama-live" ||
+                      meta.engineUsed === "groq-live"
                     ? "warn-badge"
                     : "neutral-badge"
               }
             >
               {meta.engineUsed === "ollama"
                 ? `OLLAMA · ${meta.model ?? "qwen3:4b"}`
-                : meta.engineUsed === "ollama-live"
-                  ? `OLLAMA + LIVE · ${meta.model ?? "qwen3:4b"}`
-                  : meta.engineUsed === "live-api"
-                    ? "LIVE API · UNVERIFIED SNIPPETS"
-                    : meta.engineUsed === "deterministic-fallback"
-                      ? "DETERMINISTIC FALLBACK"
-                      : "DETERMINISTIC ENGINE"}
+                : meta.engineUsed === "groq-live"
+                  ? "HOSTED AI + LIVE · " + (meta.model ?? "open-weight model")
+                  : meta.engineUsed === "live-unavailable"
+                    ? "LIVE SEARCH UNAVAILABLE"
+                    : meta.engineUsed === "ollama-live"
+                      ? `OLLAMA + LIVE · ${meta.model ?? "qwen3:4b"}`
+                      : meta.engineUsed === "live-api"
+                        ? "LIVE API · UNVERIFIED SNIPPETS"
+                        : meta.engineUsed === "deterministic-fallback"
+                          ? "DETERMINISTIC FALLBACK"
+                          : "DETERMINISTIC ENGINE"}
             </span>
             <span className="meta-strip-stats mono-num">
               {meta.iterations > 0 ? `${meta.iterations} iter · ` : ""}
@@ -464,7 +578,7 @@ function Shopping() {
         </section>
       )}
 
-      <AgentWorkflow activity={activity} busy={busy} />
+      {!hostedLiveMode && !hostedPending && <AgentWorkflow activity={activity} busy={busy} />}
       <SaveStatus state={saveState} />
       {error && (
         <div role="alert" className="notice">
@@ -472,7 +586,33 @@ function Shopping() {
         </div>
       )}
 
-      {run?.clarification ? (
+      {hostedPending ? (
+        <div className="empty-state" role="status">
+          Checking hosted search availability…
+        </div>
+      ) : hostedLiveMode && !showingLive ? (
+        <div className="empty-state" role="status">
+          <Search size={28} />
+          <h2>
+            {busy
+              ? "Searching live listings…"
+              : meta
+                ? "No live listings returned"
+                : "Search current India listings"}
+          </h2>
+          <p>
+            {meta?.fallbackReason ??
+              (busy
+                ? "Waiting for the permitted shopping API."
+                : "Submit a product query above. Listed prices are unverified; availability and checkout costs may differ.")}
+          </p>
+          {meta && (
+            <p>
+              No simulated offers are substituted. Select Demo Catalog explicitly for sample data.
+            </p>
+          )}
+        </div>
+      ) : run?.clarification ? (
         <div className="empty-state">
           <Bot size={32} />
           <h2>A little more detail, please.</h2>
@@ -487,7 +627,8 @@ function Shopping() {
               </h2>
               <p>
                 Permitted API snippets in INR — stock, shipping, and coupon terms may be unknown.
-                Verify at merchant before checkout.
+                Verify at merchant before checkout.{" "}
+                {hostedLiveMode && "Ranked by listed price, with anomalies or unknown prices last."}
               </p>
               <span className="warn-badge">
                 <AlertTriangle size={11} />
@@ -670,11 +811,11 @@ function Shopping() {
       </section>
       <div className="disclaimer">
         <Check size={14} />
-        Loopback-only local AI <span>·</span>
+        {HOSTED_DEMO ? "No public local-machine access" : "Loopback-only local AI"} <span>·</span>
         <Check size={14} />
         No auto-purchases<span>·</span>
         <Check size={14} />
-        Zero cloud LLM calls
+        {hostedModel ? "Optional hosted open-weight AI" : "No cloud LLM calls"}
       </div>
     </Shell>
   );
