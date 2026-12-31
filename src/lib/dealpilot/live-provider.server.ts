@@ -24,7 +24,7 @@ const serpResponseSchema = z.object({
       status: z.string().optional(),
     })
     .optional(),
-  shopping_results: z.array(serpShoppingItemSchema).default([]),
+  shopping_results: z.array(z.unknown()).default([]),
   error: z.string().optional(),
 });
 
@@ -144,12 +144,18 @@ export function normalizeSerpApiShoppingResults(
 ): LiveListing[] {
   const parsed = serpResponseSchema.parse(raw);
   if (parsed.error) {
-    throw new Error(`Live provider error: ${parsed.error}`);
+    throw new Error(
+      /quota|rate limit|run out|searches left/i.test(parsed.error)
+        ? "SerpApi free quota or rate limit exceeded."
+        : "SerpApi returned an error response.",
+    );
   }
   const listings: LiveListing[] = [];
 
-  for (let i = 0; i < parsed.shopping_results.length; i++) {
-    const item = parsed.shopping_results[i]!;
+  for (let i = 0; i < Math.min(50, parsed.shopping_results.length); i++) {
+    const itemParsed = serpShoppingItemSchema.safeParse(parsed.shopping_results[i]);
+    if (!itemParsed.success) continue;
+    const item = itemParsed.data;
     const rawUrl = item.product_link ?? item.link ?? "";
     const urlCheck = httpUrlSchema.safeParse(rawUrl);
     if (!urlCheck.success) continue;
@@ -305,11 +311,20 @@ export async function searchLiveShoppingIndia(
     };
   } catch (error) {
     const message =
-      error instanceof Error && error.message.includes("abort")
+      signal.aborted ||
+      (typeof error === "object" &&
+        error !== null &&
+        "name" in error &&
+        (error.name === "TimeoutError" || error.name === "AbortError"))
         ? "Live shopping request timed out."
-        : error instanceof Error
-          ? error.message
-          : "Live shopping provider failed.";
+        : error instanceof z.ZodError
+          ? "SerpApi response failed schema validation."
+          : error instanceof Error &&
+              /^SerpApi (free quota or rate limit exceeded|returned an error response)\.$/.test(
+                error.message,
+              )
+            ? error.message
+            : "Live shopping provider network or response error.";
     return {
       listings: [],
       status: { ...baseStatus, status: "error", message },
