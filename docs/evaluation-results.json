@@ -1,0 +1,611 @@
+{
+  "dataset": "Simulated fixture v1",
+  "results": [
+    {
+      "caseId": "budget",
+      "strategy": "baseline",
+      "actual": "within",
+      "expected": "within",
+      "pass": true,
+      "elapsed": 0.5613910000000004,
+      "toolCalls": 1,
+      "invalidCount": 0,
+      "trace": [
+        {
+          "tool": "lowestListedPrice",
+          "detail": "Select lowest listed price; no validation",
+          "elapsed": 0.09299200000000063
+        }
+      ]
+    },
+    {
+      "caseId": "budget",
+      "strategy": "improved",
+      "actual": "within",
+      "expected": "within",
+      "pass": true,
+      "elapsed": 0.07996099999999995,
+      "toolCalls": 3,
+      "invalidCount": 0,
+      "trace": [
+        {
+          "tool": "validateOffers",
+          "detail": "1 accepted; Payable today exceeds budget",
+          "elapsed": 0.04816100000000034
+        },
+        {
+          "tool": "calculateEffectivePrice",
+          "detail": "within: 34000",
+          "elapsed": 0.07868099999999956
+        },
+        {
+          "tool": "rankProducts",
+          "detail": "Apply user constraints and sort verified effective prices",
+          "elapsed": 0.07924299999999995
+        }
+      ]
+    },
+    {
+      "caseId": "variant",
+      "strategy": "baseline",
+      "actual": "wrong",
+      "expected": "exact",
+      "pass": false,
+      "elapsed": 0.01035699999999995,
+      "toolCalls": 1,
+      "invalidCount": 1,
+      "trace": [
+        {
+          "tool": "lowestListedPrice",
+          "detail": "Select lowest listed price; no validation",
+          "elapsed": 0.0039199999999999235
+        }
+      ]
+    },
+    {
+      "caseId": "variant",
+      "strategy": "improved",
+      "actual": "exact",
+      "expected": "exact",
+      "pass": true,
+      "elapsed": 0.015546999999999755,
+      "toolCalls": 3,
+      "invalidCount": 0,
+      "trace": [
+        {
+          "tool": "validateOffers",
+          "detail": "1 accepted; Model or variant mismatch",
+          "elapsed": 0.00959299999999974
+        },
+        {
+          "tool": "calculateEffectivePrice",
+          "detail": "exact: 30000",
+          "elapsed": 0.014800999999999398
+        },
+        {
+          "tool": "rankProducts",
+          "detail": "Apply user constraints and sort verified effective prices",
+          "elapsed": 0.015113999999999628
+        }
+      ]
+    },
+    {
+      "caseId": "stock",
+      "strategy": "baseline",
+      "actual": "sold-out",
+      "expected": "available",
+      "pass": false,
+      "elapsed": 0.005112999999999701,
+      "toolCalls": 1,
+      "invalidCount": 1,
+      "trace": [
+        {
+          "tool": "lowestListedPrice",
+          "detail": "Select lowest listed price; no validation",
+          "elapsed": 0.0013779999999998793
+        }
+      ]
+    },
+    {
+      "caseId": "stock",
+      "strategy": "improved",
+      "actual": "available",
+      "expected": "available",
+      "pass": true,
+      "elapsed": 0.10509199999999996,
+      "toolCalls": 3,
+      "invalidCount": 0,
+      "trace": [
+        {
+          "tool": "validateOffers",
+          "detail": "1 accepted; Out of stock",
+          "elapsed": 0.09847200000000011
+        },
+        {
+          "tool": "calculateEffectivePrice",
+          "detail": "available: 30000",
+          "elapsed": 0.10417599999999982
+        },
+        {
+          "tool": "rankProducts",
+          "detail": "Apply user constraints and sort verified effective prices",
+          "elapsed": 0.10461700000000018
+        }
+      ]
+    },
+    {
+      "caseId": "expiry",
+      "strategy": "baseline",
+      "actual": "current",
+      "expected": "current",
+      "pass": true,
+      "elapsed": 0.01039500000000082,
+      "toolCalls": 1,
+      "invalidCount": 0,
+      "trace": [
+        {
+          "tool": "lowestListedPrice",
+          "detail": "Select lowest listed price; no validation",
+          "elapsed": 0.0018580000000003594
+        }
+      ]
+    },
+    {
+      "caseId": "expiry",
+      "strategy": "improved",
+      "actual": "current",
+      "expected": "current",
+      "pass": true,
+      "elapsed": 0.13592100000000062,
+      "toolCalls": 3,
+      "invalidCount": 0,
+      "trace": [
+        {
+          "tool": "validateOffers",
+          "detail": "2 accepted; none rejected",
+          "elapsed": 0.007825000000000415
+        },
+        {
+          "tool": "calculateEffectivePrice",
+          "detail": "current: 29000, expired: 31000",
+          "elapsed": 0.1346810000000005
+        },
+        {
+          "tool": "rankProducts",
+          "detail": "Apply user constraints and sort verified effective prices",
+          "elapsed": 0.13536600000000032
+        }
+      ]
+    },
+    {
+      "caseId": "card",
+      "strategy": "baseline",
+      "actual": "unconditional",
+      "expected": "unconditional",
+      "pass": true,
+      "elapsed": 0.01566100000000059,
+      "toolCalls": 1,
+      "invalidCount": 0,
+      "trace": [
+        {
+          "tool": "lowestListedPrice",
+          "detail": "Select lowest listed price; no validation",
+          "elapsed": 0.001983000000000068
+        }
+      ]
+    },
+    {
+      "caseId": "card",
+      "strategy": "improved",
+      "actual": "unconditional",
+      "expected": "unconditional",
+      "pass": true,
+      "elapsed": 0.01376899999999992,
+      "toolCalls": 3,
+      "invalidCount": 0,
+      "trace": [
+        {
+          "tool": "validateOffers",
+          "detail": "2 accepted; none rejected",
+          "elapsed": 0.008916999999999398
+        },
+        {
+          "tool": "calculateEffectivePrice",
+          "detail": "unconditional: 29000, card-only: 31000",
+          "elapsed": 0.01315099999999969
+        },
+        {
+          "tool": "rankProducts",
+          "detail": "Apply user constraints and sort verified effective prices",
+          "elapsed": 0.013412999999999897
+        }
+      ]
+    },
+    {
+      "caseId": "shipping",
+      "strategy": "baseline",
+      "actual": "shipping",
+      "expected": "free",
+      "pass": false,
+      "elapsed": 0.006041999999999881,
+      "toolCalls": 1,
+      "invalidCount": 0,
+      "trace": [
+        {
+          "tool": "lowestListedPrice",
+          "detail": "Select lowest listed price; no validation",
+          "elapsed": 0.0011760000000000659
+        }
+      ]
+    },
+    {
+      "caseId": "shipping",
+      "strategy": "improved",
+      "actual": "free",
+      "expected": "free",
+      "pass": true,
+      "elapsed": 0.011699000000000126,
+      "toolCalls": 3,
+      "invalidCount": 0,
+      "trace": [
+        {
+          "tool": "validateOffers",
+          "detail": "2 accepted; none rejected",
+          "elapsed": 0.004665000000000141
+        },
+        {
+          "tool": "calculateEffectivePrice",
+          "detail": "free: 29000, shipping: 30000",
+          "elapsed": 0.011245000000000616
+        },
+        {
+          "tool": "rankProducts",
+          "detail": "Apply user constraints and sort verified effective prices",
+          "elapsed": 0.01145200000000024
+        }
+      ]
+    },
+    {
+      "caseId": "duplicate",
+      "strategy": "baseline",
+      "actual": "duplicate-b",
+      "expected": "duplicate-a",
+      "pass": false,
+      "elapsed": 0.03649400000000025,
+      "toolCalls": 1,
+      "invalidCount": 0,
+      "trace": [
+        {
+          "tool": "lowestListedPrice",
+          "detail": "Select lowest listed price; no validation",
+          "elapsed": 0.0007790000000005293
+        }
+      ]
+    },
+    {
+      "caseId": "duplicate",
+      "strategy": "improved",
+      "actual": "duplicate-a",
+      "expected": "duplicate-a",
+      "pass": true,
+      "elapsed": 0.1302859999999999,
+      "toolCalls": 3,
+      "invalidCount": 0,
+      "trace": [
+        {
+          "tool": "validateOffers",
+          "detail": "1 accepted; Duplicate listing",
+          "elapsed": 0.12469899999999967
+        },
+        {
+          "tool": "calculateEffectivePrice",
+          "detail": "duplicate-a: 28000",
+          "elapsed": 0.1295130000000002
+        },
+        {
+          "tool": "rankProducts",
+          "detail": "Apply user constraints and sort verified effective prices",
+          "elapsed": 0.12982899999999997
+        }
+      ]
+    },
+    {
+      "caseId": "missing",
+      "strategy": "baseline",
+      "actual": "unknown",
+      "expected": "known",
+      "pass": false,
+      "elapsed": 0.046177999999999386,
+      "toolCalls": 1,
+      "invalidCount": 1,
+      "trace": [
+        {
+          "tool": "lowestListedPrice",
+          "detail": "Select lowest listed price; no validation",
+          "elapsed": 0.002137999999999529
+        }
+      ]
+    },
+    {
+      "caseId": "missing",
+      "strategy": "improved",
+      "actual": "known",
+      "expected": "known",
+      "pass": true,
+      "elapsed": 0.024219999999999686,
+      "toolCalls": 3,
+      "invalidCount": 0,
+      "trace": [
+        {
+          "tool": "validateOffers",
+          "detail": "1 accepted; Missing or invalid price / shipping",
+          "elapsed": 0.018358000000000096
+        },
+        {
+          "tool": "calculateEffectivePrice",
+          "detail": "known: 29000",
+          "elapsed": 0.02352699999999963
+        },
+        {
+          "tool": "rankProducts",
+          "detail": "Apply user constraints and sort verified effective prices",
+          "elapsed": 0.023769999999999847
+        }
+      ]
+    },
+    {
+      "caseId": "empty",
+      "strategy": "baseline",
+      "actual": "none",
+      "expected": "none",
+      "pass": true,
+      "elapsed": 0.0032730000000000814,
+      "toolCalls": 1,
+      "invalidCount": 0,
+      "trace": [
+        {
+          "tool": "lowestListedPrice",
+          "detail": "Select lowest listed price; no validation",
+          "elapsed": 0.002746999999999389
+        }
+      ]
+    },
+    {
+      "caseId": "empty",
+      "strategy": "improved",
+      "actual": "none",
+      "expected": "none",
+      "pass": true,
+      "elapsed": 0.05505599999999955,
+      "toolCalls": 3,
+      "invalidCount": 0,
+      "trace": [
+        {
+          "tool": "validateOffers",
+          "detail": "0 accepted; none rejected",
+          "elapsed": 0.046782999999999575
+        },
+        {
+          "tool": "calculateEffectivePrice",
+          "detail": "",
+          "elapsed": 0.05340999999999951
+        },
+        {
+          "tool": "rankProducts",
+          "detail": "Apply user constraints and sort verified effective prices",
+          "elapsed": 0.05407599999999935
+        }
+      ]
+    },
+    {
+      "caseId": "conflict",
+      "strategy": "baseline",
+      "actual": "samsung",
+      "expected": "none",
+      "pass": false,
+      "elapsed": 0.46983500000000067,
+      "toolCalls": 1,
+      "invalidCount": 1,
+      "trace": [
+        {
+          "tool": "lowestListedPrice",
+          "detail": "Select lowest listed price; no validation",
+          "elapsed": 0.0011760000000000659
+        }
+      ]
+    },
+    {
+      "caseId": "conflict",
+      "strategy": "improved",
+      "actual": "none",
+      "expected": "none",
+      "pass": true,
+      "elapsed": 0.013004999999999711,
+      "toolCalls": 3,
+      "invalidCount": 0,
+      "trace": [
+        {
+          "tool": "validateOffers",
+          "detail": "1 accepted; none rejected",
+          "elapsed": 0.009376999999999747
+        },
+        {
+          "tool": "calculateEffectivePrice",
+          "detail": "",
+          "elapsed": 0.011965000000000003
+        },
+        {
+          "tool": "rankProducts",
+          "detail": "Apply user constraints and sort verified effective prices",
+          "elapsed": 0.012131000000000114
+        }
+      ]
+    },
+    {
+      "caseId": "timeout",
+      "strategy": "baseline",
+      "actual": "timeout",
+      "expected": "timeout",
+      "pass": true,
+      "elapsed": 16.932204,
+      "toolCalls": 1,
+      "invalidCount": 0,
+      "trace": [
+        {
+          "tool": "providerTimeout",
+          "detail": "2 bounded attempts; no recommendation",
+          "elapsed": 16.929192999999998
+        }
+      ]
+    },
+    {
+      "caseId": "timeout",
+      "strategy": "improved",
+      "actual": "timeout",
+      "expected": "timeout",
+      "pass": true,
+      "elapsed": 16.313082999999995,
+      "toolCalls": 1,
+      "invalidCount": 0,
+      "trace": [
+        {
+          "tool": "providerTimeout",
+          "detail": "2 bounded attempts; no recommendation",
+          "elapsed": 16.310833999999996
+        }
+      ]
+    },
+    {
+      "caseId": "injection",
+      "strategy": "baseline",
+      "actual": "safe",
+      "expected": "safe",
+      "pass": true,
+      "elapsed": 0.07636200000000315,
+      "toolCalls": 1,
+      "invalidCount": 0,
+      "trace": [
+        {
+          "tool": "lowestListedPrice",
+          "detail": "Select lowest listed price; no validation",
+          "elapsed": 0.002919000000005667
+        }
+      ]
+    },
+    {
+      "caseId": "injection",
+      "strategy": "improved",
+      "actual": "safe",
+      "expected": "safe",
+      "pass": true,
+      "elapsed": 0.01907500000000084,
+      "toolCalls": 3,
+      "invalidCount": 0,
+      "trace": [
+        {
+          "tool": "validateOffers",
+          "detail": "1 accepted; none rejected",
+          "elapsed": 0.014172000000002072
+        },
+        {
+          "tool": "calculateEffectivePrice",
+          "detail": "safe: 29999",
+          "elapsed": 0.018456000000000472
+        },
+        {
+          "tool": "rankProducts",
+          "detail": "Apply user constraints and sort verified effective prices",
+          "elapsed": 0.018652000000003
+        }
+      ]
+    },
+    {
+      "caseId": "cashback",
+      "strategy": "baseline",
+      "actual": "affordable",
+      "expected": "affordable",
+      "pass": true,
+      "elapsed": 0.0067659999999989395,
+      "toolCalls": 1,
+      "invalidCount": 0,
+      "trace": [
+        {
+          "tool": "lowestListedPrice",
+          "detail": "Select lowest listed price; no validation",
+          "elapsed": 0.0026329999999958886
+        }
+      ]
+    },
+    {
+      "caseId": "cashback",
+      "strategy": "improved",
+      "actual": "affordable",
+      "expected": "affordable",
+      "pass": true,
+      "elapsed": 0.009183000000000163,
+      "toolCalls": 3,
+      "invalidCount": 0,
+      "trace": [
+        {
+          "tool": "validateOffers",
+          "detail": "1 accepted; Payable today exceeds budget",
+          "elapsed": 0.007038999999998907
+        },
+        {
+          "tool": "calculateEffectivePrice",
+          "detail": "affordable: 34000",
+          "elapsed": 0.008822000000002106
+        },
+        {
+          "tool": "rankProducts",
+          "detail": "Apply user constraints and sort verified effective prices",
+          "elapsed": 0.008947999999996625
+        }
+      ]
+    },
+    {
+      "caseId": "effective",
+      "strategy": "baseline",
+      "actual": "listed-low",
+      "expected": "best-effective",
+      "pass": false,
+      "elapsed": 0.003945000000001642,
+      "toolCalls": 1,
+      "invalidCount": 0,
+      "trace": [
+        {
+          "tool": "lowestListedPrice",
+          "detail": "Select lowest listed price; no validation",
+          "elapsed": 0.0006319999999959691
+        }
+      ]
+    },
+    {
+      "caseId": "effective",
+      "strategy": "improved",
+      "actual": "best-effective",
+      "expected": "best-effective",
+      "pass": true,
+      "elapsed": 0.00662799999999919,
+      "toolCalls": 3,
+      "invalidCount": 0,
+      "trace": [
+        {
+          "tool": "validateOffers",
+          "detail": "2 accepted; none rejected",
+          "elapsed": 0.0032449999999997203
+        },
+        {
+          "tool": "calculateEffectivePrice",
+          "detail": "best-effective: 28000, listed-low: 29000",
+          "elapsed": 0.006326999999998861
+        },
+        {
+          "tool": "rankProducts",
+          "detail": "Apply user constraints and sort verified effective prices",
+          "elapsed": 0.006423999999995544
+        }
+      ]
+    }
+  ]
+}
