@@ -1,5 +1,7 @@
 # DealPilot
 
+**[Try the live DealPilot showcase →](https://deal-pilot-ten.vercel.app/)** — Free interactive demo with simulated products, comparison tools, and the evaluation lab. Local Qwen3:4b and optional live SerpApi shopping search are available only in a configured local checkout; the hosted demo does not call those services or store personal data.
+
 **DealPilot** is a transparent shopping-assistant prototype and evaluation lab. It combines deterministic price validation and ranking with optional local Qwen3:4b tool calling and a server-side India shopping search adapter. The interface includes an original, responsive editorial shopping showcase with animated tool traces and comparison stories.
 
 ## What works
